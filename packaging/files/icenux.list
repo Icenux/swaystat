@@ -1,0 +1,2 @@
+# Repozitář Icenux (přidal ho balíček Icenux) – nové verze přijdou s aktualizací systému.
+deb [signed-by=/usr/share/keyrings/icenux.asc] https://icenux.github.io/icenux/apt ./

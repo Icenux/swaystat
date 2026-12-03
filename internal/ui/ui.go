@@ -12,6 +12,7 @@ package ui
 import "C"
 
 import (
+	"errors"
 	"math"
 	"unsafe"
 )
@@ -210,4 +211,22 @@ func (f *Font) Measure(s string) (w, h float64) {
 	var pw, ph C.int
 	C.pango_layout_get_pixel_size(layout, &pw, &ph)
 	return float64(pw), float64(ph)
+}
+
+// RenderPNG paints h into a transparent PNG of the handler's size, scaled
+// by scale (2 for HiDPI). It needs no display.
+func RenderPNG(h Handler, scale float64, path string) error {
+	w, hh := h.Size(0)
+	surf := C.cairo_image_surface_create(C.CAIRO_FORMAT_ARGB32, C.int(float64(w)*scale), C.int(float64(hh)*scale))
+	defer C.cairo_surface_destroy(surf)
+	cr := C.cairo_create(surf)
+	C.cairo_scale(cr, C.double(scale), C.double(scale))
+	h.Draw(&Canvas{cr: cr}, 0, w, hh)
+	C.cairo_destroy(cr)
+	cs := C.CString(path)
+	defer C.free(unsafe.Pointer(cs))
+	if C.cairo_surface_write_to_png(surf, cs) != C.CAIRO_STATUS_SUCCESS {
+		return errors.New("cannot write " + path)
+	}
+	return nil
 }

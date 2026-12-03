@@ -42,7 +42,7 @@ type palette struct {
 // Panel implements ui.Handler.
 type Panel struct {
 	cfg  config.Config
-	col  *stats.Collector
+	col  stats.Sampler
 	font *ui.Font
 	pal  palette
 	snap stats.Snapshot
@@ -54,7 +54,7 @@ type Panel struct {
 	ellipsisW float64
 }
 
-func New(cfg config.Config, col *stats.Collector) *Panel {
+func New(cfg config.Config, col stats.Sampler) *Panel {
 	st := cfg.Style
 	p := &Panel{
 		cfg:  cfg,

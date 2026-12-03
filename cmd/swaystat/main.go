@@ -26,6 +26,8 @@ func main() {
 	cfgPath := flag.String("config", config.DefaultPath(), "config file")
 	layer := flag.String("layer", "", "override the configured layer (background, bottom, top, overlay)")
 	showVersion := flag.Bool("version", false, "print the version and exit")
+	demo := flag.Bool("demo", false, "show fixed sample values (for screenshots)")
+	pngPath := flag.String("png", "", "render one frame to this PNG file (2x scale) and exit")
 	flag.Parse()
 
 	if *showVersion {
@@ -57,8 +59,19 @@ func main() {
 		cfg.Style.Font = "Sans 10"
 	}
 
-	col := stats.New(cfg)
-	p := panel.New(cfg, col)
+	var src stats.Sampler = stats.Demo{}
+	if !*demo {
+		src = stats.New(cfg)
+	}
+	p := panel.New(cfg, src)
+
+	if *pngPath != "" {
+		if err := ui.RenderPNG(p, 2, *pngPath); err != nil {
+			fmt.Fprintln(os.Stderr, "swaystat:", err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	os.Exit(ui.Run(ui.Options{
 		Layer:       l,

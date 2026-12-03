@@ -1,0 +1,60 @@
+# The .deb and the Arch package (.pkg.tar.zst) of swaystat, called by packaging/package.sh. Besides the
+# application the .deb sets up the shared Icenux APT repository (github.com/Icenux/icenux, by
+# packaging/files/postinst.sh), so later versions arrive with the ordinary system update.
+name: swaystat
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: x11
+priority: optional
+maintainer: Lukas <https://github.com/Icenux/swaystat>
+description: |-
+  Rounded, translucent system-stats panel on the desktop layer of Sway and
+  other wlroots compositors: CPU, memory, disk, battery, network, containers
+  and the busiest processes.
+vendor: Icenux
+homepage: https://github.com/Icenux/swaystat
+license: MIT
+
+depends:
+  - libgtk-4-1 (>= 4.12)
+  - libgtk4-layer-shell0
+suggests:
+  - network-manager
+  - iwd
+
+overrides:
+  archlinux:
+    # Arch package names (the top-level lists use Debian names; nfpm turns suggests into optdepend)
+    depends:
+      - gtk4
+      - gtk4-layer-shell
+    suggests:
+      - networkmanager
+      - iwd
+      - tailscale
+
+contents:
+  - src: dist/build/swaystat
+    dst: /usr/bin/swaystat
+    file_info: { mode: 0755 }
+  - src: config.example.toml
+    dst: /usr/share/doc/swaystat/config.example.toml
+  - src: LICENSE
+    dst: /usr/share/doc/swaystat/copyright
+    packager: deb
+  - src: LICENSE
+    dst: /usr/share/licenses/swaystat/LICENSE
+    packager: archlinux
+
+  # the Icenux package source: the files lie next to the application, postinst.sh puts them in place
+  - src: packaging/files/icenux.asc
+    dst: /usr/lib/swaystat/icenux.asc
+    packager: deb
+  - src: packaging/files/icenux.list
+    dst: /usr/lib/swaystat/icenux.list
+    packager: deb
+
+scripts:
+  postinstall: packaging/files/postinst.sh
