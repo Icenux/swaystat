@@ -23,26 +23,33 @@ env:
 
 jobs:
   build:
-    # The oldest supported base (GTK 4.14, glibc 2.39): the binary then also runs on newer systems.
-    runs-on: ubuntu-24.04
+    # Debian 13 is the oldest supported base (GTK 4.18, gtk4-layer-shell 1.0, glibc 2.41): the binary then
+    # also runs on newer systems. Ubuntu 24.04 has no gtk4-layer-shell.
+    runs-on: ubuntu-latest
+    container: debian:13
     steps:
+      - name: Build dependencies (GTK4, gtk4-layer-shell)
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            ca-certificates curl git gcc libc6-dev pkg-config libgtk-4-dev libgtk4-layer-shell-dev
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: The tag must be on main
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: Build dependencies (GTK4, gtk4-layer-shell)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev libgtk4-layer-shell-dev
       - name: nfpm
         run: |
           curl -fsSL -o /tmp/nfpm.tgz \
             "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
           echo "${NFPM_SHA256}  /tmp/nfpm.tgz" | sha256sum -c -
-          sudo tar -xzf /tmp/nfpm.tgz -C /usr/local/bin nfpm
+          tar -xzf /tmp/nfpm.tgz -C /usr/local/bin nfpm
       - name: Package
         run: bash packaging/package.sh "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -57,7 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["ubuntu:24.04", "debian:13"]
+        image: ["debian:13", "ubuntu:26.04"]
     container: ${{ matrix.image }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
