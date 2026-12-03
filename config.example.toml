@@ -1,0 +1,59 @@
+# swaystat configuration: copy to ~/.config/swaystat/config.toml.
+# Every key is optional; the values below are the defaults.
+
+outputs = []            # connectors to show the panel on, e.g. ["eDP-1"]; empty = all monitors
+layer = "bottom"        # background, bottom (desktop, under windows), top, overlay
+interval = "5s"         # refresh
+margin_top = 40         # distance from the top-right corner, logical pixels
+margin_right = 40
+min_width = 220         # the panel never gets narrower than this
+
+[style]
+font = ""               # Pango font description, e.g. "Kanit 10"; empty = the desktop UI font
+line_height = 1.45      # multiple of the font size
+section_gap = 0.4       # space between sections, multiple of a line
+padding_x = 15
+padding_y = 13
+radius = 12             # rounded corners
+background = "#0000008c" # #rrggbbaa: black at 55 %
+text = "#33ff33"
+label = "#4da6ff"
+dim = "#3a3a3a"         # empty bar segments, rules
+ok = "#33ff33"
+warn = "#ffa500"
+crit = "#ff3333"
+
+[thresholds]
+warn = 60               # bar colour, percent
+crit = 85
+temp_warn = 80          # CPU temperature, °C
+temp_crit = 90
+
+[sections]
+cpu = true              # usage, temperature, fan
+memory = true
+swap = true
+disk = true
+system = true           # uptime, battery
+network = true          # SSID, IP, public IP, Tailscale, throughput
+containers = true       # Docker / Podman
+processes = true        # top CPU consumers
+
+[disk]
+path = "/"
+
+[network]
+interface = ""          # empty = the interface with the default route
+refresh = "30s"         # SSID and Tailscale (external commands)
+
+[public_ip]
+enabled = true          # asks the URL below for your public address
+url = "https://icanhazip.com"
+refresh = "5m"
+
+[containers]
+socket = ""             # empty = DOCKER_HOST, /var/run/docker.sock, then rootless Podman
+refresh = "30s"
+
+[processes]
+count = 3

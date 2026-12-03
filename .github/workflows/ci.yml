@@ -1,0 +1,39 @@
+name: CI
+# Formatting, vet, tests and a build on every PR and push to main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build dependencies (GTK4, gtk4-layer-shell)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev libgtk4-layer-shell-dev
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "$unformatted"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test ./...
+      - name: Build
+        run: go build -ldflags "-X main.version=ci" -o swaystat ./cmd/swaystat
+      - name: --version
+        run: test "$(./swaystat -version)" = "swaystat ci"
