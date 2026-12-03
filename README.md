@@ -14,7 +14,7 @@ busiest processes.
 
 ## Installation
 
-From the Icenux package repository (Debian 13 / Ubuntu 24.04 and newer, amd64):
+From the Icenux package repository (Debian 13 / Ubuntu 25.04 and newer, amd64):
 
 ```bash
 sudo curl -fsSL https://icenux.github.io/icenux/icenux.asc -o /usr/share/keyrings/icenux.asc
