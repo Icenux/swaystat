@@ -1,2 +1,5 @@
 /swaystat
 /dist/
+*.test
+.env
+.env.*
