@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds swaystat and makes the release files in dist/release/: swaystat_amd64.deb, the Arch package
-# swaystat-VERSION-1-x86_64.pkg.tar.zst and SHA256SUMS (signed later, locally, with
-# icenux-app-sign-upload.sh; the signing key never reaches GitHub).
+# swaystat-VERSION-1-x86_64.pkg.tar.zst and SHA256SUMS (signed later,
+# outside GitHub).
 #
 # Usage: bash packaging/package.sh VERSION     (needs go, the GTK4 + gtk4-layer-shell headers and nfpm in PATH)
 set -euo pipefail
