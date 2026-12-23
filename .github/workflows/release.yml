@@ -1,11 +1,8 @@
 name: Release
 # A tag X.Y.Z (no "v") on main makes the release: build -> test of the install -> GitHub Release.
 # The version comes from the tag (go build -ldflags -X main.version).
-# GitHub only builds and tests the packages (artifact "packages"). The signing key never reaches GitHub:
-# the maintainer runs icenux-app-sign-upload.sh Icenux/swaystat swaystat X.Y.Z (~/Documents/CC/bin) on their
-# computer, which downloads the artifact, signs SHA256SUMS and attaches the packages, SHA256SUMS and
-# SHA256SUMS.asc to the release. The shared package repository Icenux (github.com/Icenux/icenux) takes the
-# packages from there.
+# GitHub only builds and tests the packages (artifact "packages"). They are signed outside GitHub and attached
+# to the release afterwards; the shared package repository (github.com/Icenux/icenux) takes them from there.
 on:
   push:
     tags: ["[0-9]*"]
